@@ -604,16 +604,26 @@ function attachAutogrow(ta){
 }
 
 /* ── 시간 관련 ── */
+// 한 시간 블록(예: 13시~14시) 단위로 기록 허용.
+// 현재 시간 블록에 이미 기록이 있으면 막힘, 다음 정각이 되면 풀림.
 function canLogNow(){
   if(state.entries.length === 0) return true;
-  const last = Math.max(...state.entries.map(e => e.timestamp));
-  return (Date.now() - last) >= HOUR_MS;
+  const now = new Date();
+  const blockStart = new Date(
+    now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), 0, 0
+  ).getTime();
+  const blockEnd = blockStart + HOUR_MS;
+  // 현재 시간 블록(예: 13:00~14:00) 내에 기록이 있는지
+  return !state.entries.some(e => e.timestamp >= blockStart && e.timestamp < blockEnd);
 }
 function msUntilCanLog(){
-  if(state.entries.length === 0) return 0;
-  const last = Math.max(...state.entries.map(e => e.timestamp));
-  const remaining = HOUR_MS - (Date.now() - last);
-  return Math.max(0, remaining);
+  if(canLogNow()) return 0;
+  const now = new Date();
+  // 다음 정각까지 남은 시간
+  const nextBlockStart = new Date(
+    now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1, 0, 0
+  ).getTime();
+  return Math.max(0, nextBlockStart - Date.now());
 }
 function formatDuration(ms){
   if(ms <= 0) return '0분';
