@@ -279,6 +279,13 @@ body{
 .hour-cell:hover{
   transform:scaleY(1.25);
 }
+/* 모바일에선 바 좀 더 얇게 */
+@media(max-width:560px){
+  .hour-timeline-wrap{padding:10px 12px 8px}
+  .hour-cell{height:9px;border-radius:2px}
+  .hour-timeline{gap:1.5px}
+  .hour-timeline-labels{font-size:9.5px;margin-bottom:4px}
+}
 
 .entry-item{
   background:var(--paper);
