@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마음 한 줄 🌙</title>
+<meta name="description" content="하루에 한 시간 한 번, 지금의 마음을 한 조각 남기는 감정 일지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FDFAF5;
+  --paper:#FFFFFF;
+  --lilac:#C9B6F0;
+  --lilac-2:#E4D9F7;
+  --lilac-3:#F4EEFB;
+  --peach:#F5C6B0;
+  --peach-2:#FADFD2;
+  --peach-3:#FCF0EA;
+  --sage:#B8D4B8;
+  --sage-2:#D9E8D9;
+  --sage-3:#F2F7F0;
+  --ink:#3F3A4A;
+  --sub:#8B869A;
+  --line:#EDE6F0;
+  --accent-rgb:180,150,220;
+  --shadow:0 4px 14px rgba(var(--accent-rgb),.15);
+  --shadow-lg:0 8px 28px rgba(var(--accent-rgb),.2);
+  --r:14px;
+  --r-lg:22px;
+  --r-xl:28px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Noto Sans KR',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.6;
+}
+.app{max-width:720px;margin:0 auto;padding:28px 22px 80px}
+
+/* ───── Header ───── */
+.header{text-align:center;margin-bottom:32px}
+.header h1{
+  font-family:'Gowun Batang',serif;font-weight:700;
+  font-size:30px;margin:0 0 8px;color:var(--ink);
+  letter-spacing:-.3px;
+}
+.header .sub{color:var(--sub);font-size:14px;margin:0;line-height:1.7}
+.header .motto{
+  color:var(--lilac);font-size:12px;margin:8px 0 0;
+  font-style:italic;letter-spacing:.2px;opacity:.85;
+}
+
+/* ───── Section common ───── */
+.section-title{
+  font-family:'Gowun Batang',serif;font-weight:700;
+  font-size:18px;margin:0 0 14px;color:var(--ink);
+}
+
+/* ───── New entry card ───── */
+.entry-card{
+  background:linear-gradient(135deg,var(--lilac-3) 0%,var(--peach-3) 100%);
+  border-radius:var(--r-xl);padding:26px 24px;
+  box-shadow:var(--shadow);margin-bottom:28px;
+}
+/* "지금 기록하기" 제목 + 타이머 안내를 한 줄에 */
+.section-header{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:14px;flex-wrap:wrap;
+}
+.section-header .section-title{margin:0}
+.timer-status{
+  font-size:11.5px;color:var(--sub);font-weight:500;
+  display:inline-flex;align-items:center;gap:5px;
+  margin:0;letter-spacing:.2px;
+}
+.timer-status.ready{color:#5A8A5A}
+.timer-status.wait{color:#B0875E}
+.timer-status .dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--line);flex:0 0 auto;
+}
+.timer-status.ready .dot{background:var(--sage)}
+.timer-status.wait .dot{background:var(--peach)}
+
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field-label{
+  display:block;font-size:13.5px;color:var(--ink);
+  font-weight:500;margin:0 0 6px;
+}
+.optional{
+  font-size:11px;color:var(--sub);font-weight:400;margin-left:4px;
+}
+.entry-input{
+  width:100%;min-height:60px;
+  border:1.5px solid var(--line);border-radius:var(--r);
+  background:#fff;padding:12px 14px;
+  font-family:inherit;font-size:14px;line-height:1.7;
+  color:var(--ink);outline:none;
+  resize:none;overflow:hidden;
+  transition:border-color .2s;
+}
+.entry-input:focus{border-color:var(--lilac)}
+.entry-input::placeholder{color:var(--sub);opacity:.55}
+
+/* ───── Chip picker (감정·색 선택) ───── */
+.multi-hint{
+  font-size:10.5px;color:var(--sub);font-weight:400;
+  margin-left:6px;opacity:.75;
+}
+.chip-picker{
+  background:#fff;border:1.5px solid var(--line);
+  border-radius:var(--r);padding:10px 12px;
+}
+.chip-group{margin-bottom:10px}
+.chip-group:last-child{margin-bottom:0}
+.chip-group-label{
+  font-size:10.5px;color:var(--sub);
+  font-weight:600;margin:0 0 6px;letter-spacing:.3px;
+  padding-left:2px;
+}
+.chip-row{display:flex;flex-wrap:wrap;gap:5px}
+.chip{
+  background:var(--cream);border:1.5px solid var(--line);
+  color:var(--ink);
+  padding:6px 13px;border-radius:99px;
+  font-size:13px;font-family:inherit;
+  cursor:pointer;transition:.15s;
+  display:inline-flex;align-items:center;gap:6px;
+  line-height:1.3;
+}
+.chip:hover{border-color:var(--lilac-2);background:var(--lilac-3)}
+.chip.selected{
+  background:var(--lilac);color:#fff;border-color:var(--lilac);
+  font-weight:500;
+}
+.chip.selected:hover{background:#B3A0DC}
+
+.chip-color-dot{
+  width:11px;height:11px;border-radius:50%;
+  border:1px solid rgba(0,0,0,0.08);flex:0 0 auto;
+}
+.chip-emoji{font-size:14px;line-height:1}
+.chip-add{
+  background:transparent;
+  border:1.5px dashed var(--lilac-2);
+  color:var(--lilac);font-weight:500;
+}
+.chip-add:hover{
+  background:var(--lilac-3);border-style:solid;
+}
+.chip-custom{padding-right:8px}
+.chip-remove{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:15px;height:15px;border-radius:50%;
+  background:rgba(0,0,0,0.08);color:inherit;
+  font-size:11px;font-weight:600;line-height:1;
+  margin-left:4px;cursor:pointer;
+  transition:.15s;
+}
+.chip-custom:not(.selected) .chip-remove{color:var(--sub)}
+.chip-custom.selected .chip-remove{background:rgba(255,255,255,.3);color:#fff}
+.chip-custom .chip-remove:hover{background:rgba(255,100,100,.2);color:#C66}
+.chip-custom.selected .chip-remove:hover{background:rgba(255,255,255,.5)}
+
+/* 인라인 "직접 추가" 폼 */
+.inline-add-form{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  width:100%;
+}
+.inline-add-input{
+  flex:1;min-width:140px;
+  border:1.5px solid var(--lilac-2);border-radius:99px;
+  padding:6px 14px;
+  font-family:inherit;font-size:13px;
+  color:var(--ink);outline:none;background:#fff;
+}
+.inline-add-input:focus{border-color:var(--lilac)}
+.inline-add-color{
+  width:32px;height:32px;border:1.5px solid var(--line);
+  border-radius:50%;cursor:pointer;padding:2px;background:#fff;
+  flex:0 0 auto;
+}
+.inline-add-save, .inline-add-cancel{
+  border:1.5px solid var(--line);background:#fff;
+  padding:5px 12px;border-radius:99px;
+  font-size:12px;cursor:pointer;font-family:inherit;
+  transition:.15s;
+}
+.inline-add-save{background:var(--lilac);color:#fff;border-color:var(--lilac)}
+.inline-add-save:hover{background:#B3A0DC}
+.inline-add-cancel{color:var(--sub)}
+.inline-add-cancel:hover{background:var(--cream);color:var(--ink)}
+
+/* 히스토리 안에서 보여주는 칩 (읽기 전용, 작게) */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--lilac-3);color:var(--ink);
+  padding:3px 10px;border-radius:99px;
+  font-size:12px;margin:2px 3px 2px 0;
+}
+.pill.color-pill{background:var(--cream);border:1px solid var(--line)}
+.pill .pill-dot{
+  width:8px;height:8px;border-radius:50%;
+  border:1px solid rgba(0,0,0,0.08);
+}
+
+.btn-row{display:flex;justify-content:flex-end;margin-top:18px}
+.btn-save{
+  background:var(--lilac);color:#fff;border:none;
+  padding:12px 28px;border-radius:99px;
+  font-size:14px;font-weight:600;font-family:inherit;
+  cursor:pointer;transition:.2s;
+  box-shadow:0 4px 12px rgba(var(--accent-rgb),.3);
+}
+.btn-save:hover:not(:disabled){
+  transform:translateY(-1px);
+  box-shadow:0 6px 16px rgba(var(--accent-rgb),.4);
+}
+.btn-save:disabled{
+  background:var(--line);color:var(--sub);
+  cursor:not-allowed;box-shadow:none;transform:none;
+}
+
+/* ───── History ───── */
+.history-empty{
+  text-align:center;padding:40px 20px;color:var(--sub);
+  font-size:13.5px;background:var(--paper);
+  border-radius:var(--r-lg);border:1px dashed var(--line);
+}
+.day-group{margin-bottom:20px}
+.day-header{
+  font-family:'Gowun Batang',serif;font-weight:700;
+  font-size:14px;color:var(--sub);margin:0 0 10px;
+  padding-left:4px;letter-spacing:.3px;
+}
+.day-header .day-count{
+  font-family:'Noto Sans KR',sans-serif;font-weight:400;
+  font-size:11.5px;margin-left:6px;color:var(--sub);opacity:.7;
+}
+
+/* ───── 24시간 타임라인 ───── */
+.hour-timeline-wrap{
+  background:var(--paper);
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:12px 14px 10px;margin-bottom:12px;
+}
+/* entry-card 안에 들어갈 때는 반투명 톤으로 */
+.today-timeline{margin-bottom:14px}
+.today-timeline .hour-timeline-wrap{
+  background:rgba(255,255,255,.65);
+  backdrop-filter:blur(4px);
+  margin-bottom:0;
+}
+.hour-timeline-labels{
+  display:flex;justify-content:space-between;
+  font-size:10px;color:var(--sub);
+  margin-bottom:6px;padding:0 2px;letter-spacing:.2px;
+}
+.hour-timeline{
+  display:flex;gap:2px;
+}
+.hour-cell{
+  flex:1 1 0;min-width:0;
+  height:14px;border-radius:3px;
+  background:var(--cream);
+  border:1px solid var(--line);
+  transition:transform .15s;
+}
+.hour-cell.filled{
+  border-color:transparent;
+}
+.hour-cell:hover{
+  transform:scaleY(1.25);
+}
+
+.entry-item{
+  background:var(--paper);
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:16px 18px;margin-bottom:10px;
+  transition:border-color .2s;
+}
+.entry-item:hover{border-color:var(--lilac-2)}
+.entry-time{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:10px;
+}
+.entry-time .time-label{
+  font-size:12px;color:var(--sub);font-weight:500;
+  letter-spacing:.2px;
+}
+.entry-actions{display:flex;gap:6px}
+.btn-edit, .btn-delete{
+  background:transparent;border:1px solid var(--line);
+  color:var(--sub);font-size:10.5px;
+  padding:3px 10px;border-radius:99px;
+  cursor:pointer;font-family:inherit;transition:.2s;
+}
+.btn-edit:hover{background:#fff;color:var(--lilac);border-color:var(--lilac-2)}
+.btn-delete:hover{background:#FDF5F5;color:#C66;border-color:#F0D4D4}
+
+.entry-row{margin-bottom:8px;font-size:13.5px;line-height:1.7}
+.entry-row:last-child{margin-bottom:0}
+.entry-row-label{
+  display:inline-block;font-size:11px;color:var(--sub);
+  font-weight:600;letter-spacing:.3px;margin-right:4px;
+}
+.entry-row-value{color:var(--ink);white-space:pre-wrap}
+.entry-row-value.empty{color:var(--sub);font-style:italic;font-size:12px}
+
+/* ───── Edit mode within entry ───── */
+.entry-item.editing{border-color:var(--lilac);background:var(--lilac-3)}
+.entry-edit-row{margin-bottom:10px}
+.entry-edit-row textarea{
+  width:100%;min-height:50px;
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:10px 12px;font-family:inherit;font-size:13px;line-height:1.7;
+  color:var(--ink);outline:none;background:#fff;
+  resize:none;overflow:hidden;
+}
+.entry-edit-row textarea:focus{border-color:var(--lilac)}
+.entry-edit-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.btn-save-edit, .btn-cancel-edit{
+  background:transparent;border:1px solid var(--line);
+  color:var(--sub);font-size:11.5px;
+  padding:5px 14px;border-radius:99px;
+  cursor:pointer;font-family:inherit;transition:.2s;
+}
+.btn-save-edit{background:var(--lilac);color:#fff;border-color:var(--lilac)}
+.btn-save-edit:hover{transform:translateY(-1px)}
+.btn-cancel-edit:hover{background:#fff;color:var(--ink)}
+
+/* ───── Footer note ───── */
+.app-footer{
+  text-align:center;margin-top:40px;padding-top:20px;
+  border-top:1px dashed var(--line);
+}
+.app-footer .hint{
+  font-size:11.5px;color:var(--sub);margin:0;line-height:1.7;
+}
+.export-row{
+  display:flex;justify-content:center;gap:8px;
+  margin-top:14px;flex-wrap:wrap;
+}
+.btn-export{
+  background:transparent;border:1px solid var(--lilac-2);
+  color:var(--lilac);font-size:12px;
+  padding:7px 16px;border-radius:99px;
+  cursor:pointer;font-family:inherit;transition:.2s;
+}
+.btn-export:hover{background:var(--lilac-3)}
+.btn-reset{
+  margin-top:10px;margin-left:6px;
+  background:transparent;border:1px solid var(--line);
+  color:var(--sub);font-size:11.5px;
+  padding:6px 14px;border-radius:99px;
+  cursor:pointer;font-family:inherit;transition:.2s;
+}
+.btn-reset:hover{background:#FDF5F5;color:#C66;border-color:#F0D4D4}
+
+/* ───── Toast ───── */
+.toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;
+  font-size:13px;box-shadow:var(--shadow-lg);
+  opacity:0;transition:opacity .3s;pointer-events:none;z-index:100;
+}
+.toast.show{opacity:1}
+
+@media(max-width:520px){
+  .app{padding:20px 16px 60px}
+  .header h1{font-size:26px}
+  .entry-card{padding:22px 18px}
+  .entry-item{padding:14px 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <h1>🌙 마음 한 줄</h1>
+    <p class="sub">하루에 한 시간 한 번, 지금의 마음을 한 조각씩 남겨봅시다.</p>
+    <p class="motto">감정은 즉석에서 떠오르지 않습니다. 시간을 두고 관찰할 때 보입니다.</p>
+  </header>
+
+  <!-- 새 기록 입력 카드 -->
+  <section class="entry-card">
+    <div class="section-header">
+      <h2 class="section-title">✍️ 지금 기록하기</h2>
+      <div class="timer-status" id="timerStatus">
+        <span class="dot"></span>
+        <span id="timerText">확인 중...</span>
+      </div>
+    </div>
+
+    <div class="today-timeline" id="todayTimeline"></div>
+
+    <form class="entry-form" id="entryForm" autocomplete="off">
+      <div class="field">
+        <label class="field-label">지금 떠오르는 감정은? <span class="multi-hint">여러 개 선택 가능</span></label>
+        <div class="chip-picker" id="emotionPicker"></div>
+      </div>
+      <div class="field">
+        <label class="field-label">그 감정이 드러난 순간·장면은?<span class="optional">선택</span></label>
+        <textarea class="entry-input" data-field="moment" rows="3"
+          placeholder="비워둬도 괜찮아요. 떠오르는 장면이 있다면 자유롭게 적어봅시다."></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label">지금 마음과 가까운 색은? <span class="optional">선택</span><span class="multi-hint">여러 개 가능</span></label>
+        <div class="chip-picker" id="colorPicker"></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn-save" id="btnSave" disabled>남기기</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 지난 기록 -->
+  <section class="history-section">
+    <h2 class="section-title">📚 지난 기록</h2>
+    <div class="history-list" id="historyList">
+      <div class="history-empty">
+        아직 기록이 없어요.<br>
+        위에 지금의 마음을 한 조각 남겨봅시다.
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p class="hint">
+      이 기록은 <b>이 브라우저 안에만</b> 저장돼요. 다른 기기에선 볼 수 없어요.<br>
+      한 시간에 한 번씩 남길 수 있어요. 이미 남긴 기록은 수정할 수 있어요.
+    </p>
+    <div class="export-row">
+      <button class="btn-export" id="btnExport">📋 복사</button>
+      <button class="btn-export" id="btnDownload">📄 파일로 저장</button>
+    </div>
+    <button class="btn-reset" id="btnReset">모든 기록 지우기</button>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+ *  마음 한 줄 — 감정 일지
+ * ════════════════════════════════════════════════════════════════*/
+const STORAGE_KEY = 'maeumHanJulEntries';
+const HOUR_MS = 60 * 60 * 1000;
+
+let state = {
+  entries: [],          // [{ id, timestamp, emotions:[], moment:'', colors:[] }]
+  customEmotions: [],   // 학생이 직접 추가한 감정 이름들
+  customColors: [],     // 학생이 직접 추가한 색 [{name, hex}]
+};
+
+// 기본 감정 목록 (그룹별 + 이모지)
+const EMOTION_GROUPS = [
+  { label:'밝은 결', items:[
+    { emoji:'🥰', name:'기쁨' },
+    { emoji:'✨', name:'설렘' },
+    { emoji:'🌟', name:'뿌듯함' },
+    { emoji:'🌿', name:'편안함' },
+    { emoji:'😌', name:'안도' },
+    { emoji:'🎈', name:'기대' },
+    { emoji:'🔍', name:'호기심' },
+    { emoji:'💛', name:'감사' },
+  ]},
+  { label:'어두운 결', items:[
+    { emoji:'😢', name:'슬픔' },
+    { emoji:'🌙', name:'외로움' },
+    { emoji:'🌫️', name:'쓸쓸함' },
+    { emoji:'💭', name:'그리움' },
+    { emoji:'🕳️', name:'허무' },
+    { emoji:'😴', name:'무기력' },
+    { emoji:'😮‍💨', name:'지침' },
+  ]},
+  { label:'격렬한 결', items:[
+    { emoji:'😤', name:'화남' },
+    { emoji:'😑', name:'짜증' },
+    { emoji:'🌪️', name:'답답함' },
+    { emoji:'😰', name:'불안' },
+    { emoji:'⏳', name:'초조' },
+    { emoji:'🌀', name:'혼란' },
+    { emoji:'😮', name:'놀람' },
+  ]},
+  { label:'섬세한 결', items:[
+    { emoji:'🍃', name:'차분함' },
+    { emoji:'🕯️', name:'고요' },
+    { emoji:'🥺', name:'서운함' },
+    { emoji:'😳', name:'부끄러움' },
+    { emoji:'😔', name:'미안함' },
+    { emoji:'🍂', name:'후회' },
+  ]},
+];
+// 이름 → 이모지 맵 (히스토리 렌더 등에 사용)
+const EMOTION_EMOJI_MAP = {};
+EMOTION_GROUPS.forEach(g => g.items.forEach(i => { EMOTION_EMOJI_MAP[i.name] = i.emoji; }));
+
+// 기본 색 목록
+const COLOR_OPTIONS = [
+  { name:'빨강',   hex:'#E05555' },
+  { name:'주황',   hex:'#E08A4D' },
+  { name:'노랑',   hex:'#E8C46E' },
+  { name:'연두',   hex:'#9FC671' },
+  { name:'초록',   hex:'#5C9E70' },
+  { name:'청록',   hex:'#6BB5B0' },
+  { name:'파랑',   hex:'#6E95D6' },
+  { name:'남색',   hex:'#4A5F8F' },
+  { name:'보라',   hex:'#A88CD0' },
+  { name:'라벤더', hex:'#C2AEDD' },
+  { name:'분홍',   hex:'#E8A4B8' },
+  { name:'살구',   hex:'#E8B89B' },
+  { name:'베이지', hex:'#D4BE9E' },
+  { name:'갈색',   hex:'#8B6F4E' },
+  { name:'검정',   hex:'#3F3A4A' },
+  { name:'회색',   hex:'#8B869A' },
+  { name:'흰색',   hex:'#F8F5EE' },
+];
+// 이름 → hex 맵 (기본 + 커스텀 색 모두 포함하려면 getColorHex 사용)
+function getColorHex(name){
+  const base = COLOR_OPTIONS.find(c => c.name === name);
+  if(base) return base.hex;
+  const custom = state.customColors.find(c => c.name === name);
+  if(custom) return custom.hex;
+  return '#CCCCCC';
+}
+const COLOR_MAP = Object.fromEntries(COLOR_OPTIONS.map(c => [c.name, c.hex]));
+
+// 새 기록 입력 폼의 현재 선택 상태
+let formSelectedEmotions = new Set();
+let formSelectedColors = new Set();
+
+function $(id){ return document.getElementById(id); }
+
+/* ── 저장·불러오기 ── */
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){ console.warn('save failed', e); }
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const loaded = JSON.parse(raw);
+    if(loaded && Array.isArray(loaded.entries)){
+      // 마이그레이션: 옛 구조(emotion:string, palette:string) → 신 구조(emotions:[], colors:[])
+      state.entries = loaded.entries.map(e => ({
+        id: e.id,
+        timestamp: e.timestamp,
+        emotions: Array.isArray(e.emotions) ? e.emotions
+                 : (e.emotion ? [e.emotion] : []),
+        moment: e.moment || '',
+        colors: Array.isArray(e.colors) ? e.colors : [],
+        ...((!Array.isArray(e.colors) && e.palette) ? {
+          moment: (e.moment || '') + (e.moment && e.palette ? '\n\n(색·빛 메모: ' + e.palette + ')' : '(색·빛 메모: ' + e.palette + ')')
+        } : {}),
+      }));
+    }
+    if(Array.isArray(loaded.customEmotions)) state.customEmotions = loaded.customEmotions;
+    if(Array.isArray(loaded.customColors)) state.customColors = loaded.customColors;
+  }catch(e){ console.warn('load failed', e); }
+}
+
+/* ── Toast ── */
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+/* ── 자동 확장 textarea ── */
+function autogrow(ta){
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
+}
+function attachAutogrow(ta){
+  if(!ta || ta._autogrowAttached) return;
+  ta._autogrowAttached = true;
+  ta.addEventListener('input', ()=>autogrow(ta));
+  requestAnimationFrame(()=>autogrow(ta));
+}
+
+/* ── 시간 관련 ── */
+function canLogNow(){
+  if(state.entries.length === 0) return true;
+  const last = Math.max(...state.entries.map(e => e.timestamp));
+  return (Date.now() - last) >= HOUR_MS;
+}
+function msUntilCanLog(){
+  if(state.entries.length === 0) return 0;
+  const last = Math.max(...state.entries.map(e => e.timestamp));
+  const remaining = HOUR_MS - (Date.now() - last);
+  return Math.max(0, remaining);
+}
+function formatDuration(ms){
+  if(ms <= 0) return '0분';
+  const totalMin = Math.ceil(ms / 60000);
+  if(totalMin < 60) return `${totalMin}분`;
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return m > 0 ? `${h}시간 ${m}분` : `${h}시간`;
+}
+function formatDate(ts){
+  const d = new Date(ts);
+  const y = d.getFullYear();
+  const mo = String(d.getMonth()+1).padStart(2,'0');
+  const da = String(d.getDate()).padStart(2,'0');
+  return `${y}-${mo}-${da}`;
+}
+function formatTime(ts){
+  const d = new Date(ts);
+  const h = String(d.getHours()).padStart(2,'0');
+  const m = String(d.getMinutes()).padStart(2,'0');
+  return `${h}:${m}`;
+}
+function formatDateKorean(dateStr){
+  // "2026-04-21" → "4월 21일 (화)"
+  const [y,m,d] = dateStr.split('-').map(n=>+n);
+  const date = new Date(y, m-1, d);
+  const days = ['일','월','화','수','목','금','토'];
+  const weekday = days[date.getDay()];
+  const today = new Date();
+  const isToday = date.toDateString() === today.toDateString();
+  const yesterday = new Date(); yesterday.setDate(today.getDate()-1);
+  const isYesterday = date.toDateString() === yesterday.toDateString();
+  const base = `${m}월 ${d}일 (${weekday})`;
+  if(isToday) return `${base} · 오늘`;
+  if(isYesterday) return `${base} · 어제`;
+  return base;
+}
+
+/* ── 타이머 상태 UI 갱신 ── */
+function updateTimerStatus(){
+  const status = $('timerStatus');
+  const text = $('timerText');
+  const btn = $('btnSave');
+  if(canLogNow()){
+    status.classList.remove('wait');
+    status.classList.add('ready');
+    text.textContent = '지금 기록할 수 있어요';
+    btn.disabled = !formHasMinContent();
+  } else {
+    status.classList.remove('ready');
+    status.classList.add('wait');
+    const remaining = msUntilCanLog();
+    text.textContent = `다음 기록까지 약 ${formatDuration(remaining)} 남았어요`;
+    btn.disabled = true;
+  }
+}
+
+/* ── 폼 유효성 ── */
+function formHasMinContent(){
+  // 감정은 최소 1개 이상 선택되어야 함. 나머지는 선택.
+  return formSelectedEmotions.size >= 1;
+}
+function refreshSaveBtn(){
+  const btn = $('btnSave');
+  btn.disabled = !canLogNow() || !formHasMinContent();
+}
+document.querySelectorAll('.entry-input').forEach(ta=>{
+  attachAutogrow(ta);
+  ta.addEventListener('input', refreshSaveBtn);
+});
+
+/* ── 칩 선택 UI 렌더링 (새 기록 폼) ── */
+function renderEmotionPicker(containerEl, selectedSet, onChange){
+  const defaultGroups = EMOTION_GROUPS.map(g => `
+    <div class="chip-group">
+      <div class="chip-group-label">${g.label}</div>
+      <div class="chip-row">
+        ${g.items.map(item => {
+          const sel = selectedSet.has(item.name) ? 'selected' : '';
+          return `<button type="button" class="chip ${sel}" data-emotion="${item.name}"><span class="chip-emoji">${item.emoji}</span>${item.name}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  const customGroup = state.customEmotions.length > 0 ? `
+    <div class="chip-group">
+      <div class="chip-group-label">내가 추가한 감정</div>
+      <div class="chip-row">
+        ${state.customEmotions.map(name => {
+          const sel = selectedSet.has(name) ? 'selected' : '';
+          return `<button type="button" class="chip chip-custom ${sel}" data-emotion="${name}">${name}<span class="chip-remove" data-remove-emotion="${name}" title="삭제">×</span></button>`;
+        }).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  const addBtn = `
+    <div class="chip-group">
+      <div class="chip-row" data-add-zone="emotion">
+        <button type="button" class="chip chip-add" data-action="add-emotion">+ 직접 추가</button>
+      </div>
+    </div>
+  `;
+
+  containerEl.innerHTML = defaultGroups + customGroup + addBtn;
+
+  // 칩 선택 토글
+  containerEl.querySelectorAll('[data-emotion]').forEach(btn=>{
+    btn.addEventListener('click', (ev)=>{
+      // 삭제(x) 버튼 클릭이면 선택 말고 삭제
+      if(ev.target.dataset.removeEmotion){
+        ev.stopPropagation();
+        removeCustomEmotion(ev.target.dataset.removeEmotion, selectedSet, containerEl, onChange);
+        return;
+      }
+      const v = btn.dataset.emotion;
+      if(selectedSet.has(v)){ selectedSet.delete(v); btn.classList.remove('selected'); }
+      else { selectedSet.add(v); btn.classList.add('selected'); }
+      if(onChange) onChange();
+    });
+  });
+
+  // "+ 직접 추가" 클릭 시 인라인 입력 열기
+  containerEl.querySelector('[data-action="add-emotion"]').addEventListener('click', ()=>{
+    openAddEmotionForm(containerEl, selectedSet, onChange);
+  });
+}
+
+function openAddEmotionForm(containerEl, selectedSet, onChange){
+  const zone = containerEl.querySelector('[data-add-zone="emotion"]');
+  zone.innerHTML = `
+    <div class="inline-add-form">
+      <input type="text" class="inline-add-input" placeholder="감정 이름 (예: 뿌듯한 답답함)" maxlength="20">
+      <button type="button" class="inline-add-save">추가</button>
+      <button type="button" class="inline-add-cancel">취소</button>
+    </div>
+  `;
+  const input = zone.querySelector('.inline-add-input');
+  input.focus();
+  const commit = () => {
+    const name = input.value.trim();
+    if(!name){ input.focus(); return; }
+    if(name.length > 20){ toast('20자 이내로 써주세요'); return; }
+    const existsInDefault = EMOTION_GROUPS.some(g => g.items.some(i => i.name === name));
+    const existsInCustom = state.customEmotions.includes(name);
+    if(existsInDefault || existsInCustom){ toast('이미 있는 감정이에요'); return; }
+    state.customEmotions.push(name);
+    save();
+    selectedSet.add(name);
+    renderEmotionPicker(containerEl, selectedSet, onChange);
+    if(onChange) onChange();
+    toast('감정이 추가되었어요');
+  };
+  zone.querySelector('.inline-add-save').addEventListener('click', commit);
+  zone.querySelector('.inline-add-cancel').addEventListener('click', ()=>{
+    renderEmotionPicker(containerEl, selectedSet, onChange);
+  });
+  input.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ e.preventDefault(); commit(); }
+    else if(e.key === 'Escape'){ renderEmotionPicker(containerEl, selectedSet, onChange); }
+  });
+}
+
+function removeCustomEmotion(name, selectedSet, containerEl, onChange){
+  if(!confirm(`"${name}" 감정을 삭제할까요?\n(지난 기록은 그대로 유지돼요)`)) return;
+  state.customEmotions = state.customEmotions.filter(n => n !== name);
+  selectedSet.delete(name);
+  save();
+  renderEmotionPicker(containerEl, selectedSet, onChange);
+  if(onChange) onChange();
+}
+
+function renderColorPicker(containerEl, selectedSet, onChange){
+  const allColors = [...COLOR_OPTIONS, ...state.customColors];
+  const defaultChips = COLOR_OPTIONS.map(c => {
+    const sel = selectedSet.has(c.name) ? 'selected' : '';
+    return `<button type="button" class="chip chip-color ${sel}" data-color="${c.name}">
+      <span class="chip-color-dot" style="background:${c.hex}"></span>${c.name}
+    </button>`;
+  }).join('');
+
+  const customChips = state.customColors.map(c => {
+    const sel = selectedSet.has(c.name) ? 'selected' : '';
+    return `<button type="button" class="chip chip-color chip-custom ${sel}" data-color="${c.name}">
+      <span class="chip-color-dot" style="background:${c.hex}"></span>${c.name}<span class="chip-remove" data-remove-color="${c.name}" title="삭제">×</span>
+    </button>`;
+  }).join('');
+
+  containerEl.innerHTML = `
+    <div class="chip-row">${defaultChips}</div>
+    ${state.customColors.length > 0 ? `
+      <div class="chip-group" style="margin-top:10px">
+        <div class="chip-group-label">내가 추가한 색</div>
+        <div class="chip-row">${customChips}</div>
+      </div>
+    ` : ''}
+    <div class="chip-group" style="margin-top:10px">
+      <div class="chip-row" data-add-zone="color">
+        <button type="button" class="chip chip-add" data-action="add-color">+ 직접 추가</button>
+      </div>
+    </div>
+  `;
+
+  containerEl.querySelectorAll('[data-color]').forEach(btn=>{
+    btn.addEventListener('click', (ev)=>{
+      if(ev.target.dataset.removeColor){
+        ev.stopPropagation();
+        removeCustomColor(ev.target.dataset.removeColor, selectedSet, containerEl, onChange);
+        return;
+      }
+      const v = btn.dataset.color;
+      if(selectedSet.has(v)){ selectedSet.delete(v); btn.classList.remove('selected'); }
+      else { selectedSet.add(v); btn.classList.add('selected'); }
+      if(onChange) onChange();
+    });
+  });
+
+  containerEl.querySelector('[data-action="add-color"]').addEventListener('click', ()=>{
+    openAddColorForm(containerEl, selectedSet, onChange);
+  });
+}
+
+function openAddColorForm(containerEl, selectedSet, onChange){
+  const zone = containerEl.querySelector('[data-add-zone="color"]');
+  zone.innerHTML = `
+    <div class="inline-add-form">
+      <input type="text" class="inline-add-input" placeholder="색 이름 (예: 민트)" maxlength="15">
+      <input type="color" class="inline-add-color" value="#C2AEDD" title="색 고르기">
+      <button type="button" class="inline-add-save">추가</button>
+      <button type="button" class="inline-add-cancel">취소</button>
+    </div>
+  `;
+  const nameInput = zone.querySelector('.inline-add-input');
+  const colorInput = zone.querySelector('.inline-add-color');
+  nameInput.focus();
+  const commit = () => {
+    const name = nameInput.value.trim();
+    const hex = colorInput.value;
+    if(!name){ nameInput.focus(); return; }
+    if(name.length > 15){ toast('15자 이내로 써주세요'); return; }
+    const existsInDefault = COLOR_OPTIONS.some(c => c.name === name);
+    const existsInCustom = state.customColors.some(c => c.name === name);
+    if(existsInDefault || existsInCustom){ toast('이미 있는 색 이름이에요'); return; }
+    state.customColors.push({ name, hex });
+    save();
+    selectedSet.add(name);
+    renderColorPicker(containerEl, selectedSet, onChange);
+    if(onChange) onChange();
+    toast('색이 추가되었어요');
+  };
+  zone.querySelector('.inline-add-save').addEventListener('click', commit);
+  zone.querySelector('.inline-add-cancel').addEventListener('click', ()=>{
+    renderColorPicker(containerEl, selectedSet, onChange);
+  });
+  nameInput.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ e.preventDefault(); commit(); }
+    else if(e.key === 'Escape'){ renderColorPicker(containerEl, selectedSet, onChange); }
+  });
+}
+
+function removeCustomColor(name, selectedSet, containerEl, onChange){
+  if(!confirm(`"${name}" 색을 삭제할까요?\n(지난 기록은 그대로 유지돼요)`)) return;
+  state.customColors = state.customColors.filter(c => c.name !== name);
+  selectedSet.delete(name);
+  save();
+  renderColorPicker(containerEl, selectedSet, onChange);
+  if(onChange) onChange();
+}
+
+/* ── 새 기록 저장 ── */
+$('entryForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  if(!canLogNow()){ toast('아직 한 시간이 지나지 않았어요'); return; }
+  if(formSelectedEmotions.size === 0){ toast('감정을 하나 이상 선택해주세요'); return; }
+
+  const moment = document.querySelector('[data-field="moment"]').value.trim();
+
+  const entry = {
+    id: `e_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
+    timestamp: Date.now(),
+    emotions: [...formSelectedEmotions],
+    moment,
+    colors: [...formSelectedColors],
+  };
+  state.entries.push(entry);
+  save();
+
+  // 폼 초기화
+  formSelectedEmotions.clear();
+  formSelectedColors.clear();
+  document.querySelector('[data-field="moment"]').value = '';
+  autogrow(document.querySelector('[data-field="moment"]'));
+  renderEmotionPicker($('emotionPicker'), formSelectedEmotions, refreshSaveBtn);
+  renderColorPicker($('colorPicker'), formSelectedColors, refreshSaveBtn);
+
+  renderTodayTimeline();
+  renderHistory();
+  updateTimerStatus();
+  toast('🌙 한 조각이 저장되었어요');
+  // 부드럽게 내가 쓴 기록으로 스크롤
+  setTimeout(()=>{
+    const first = document.querySelector('.entry-item');
+    if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
+  }, 200);
+});
+
+/* ── 기록 히스토리 렌더링 ── */
+function renderHistory(){
+  const listEl = $('historyList');
+  if(state.entries.length === 0){
+    listEl.innerHTML = `
+      <div class="history-empty">
+        아직 기록이 없어요.<br>
+        위에 지금의 마음을 한 조각 남겨봅시다.
+      </div>
+    `;
+    return;
+  }
+
+  // 날짜별 그룹 + 각 그룹 내 최신순
+  const sorted = [...state.entries].sort((a,b)=>b.timestamp-a.timestamp);
+  const byDate = {};
+  sorted.forEach(e=>{
+    const d = formatDate(e.timestamp);
+    (byDate[d] = byDate[d] || []).push(e);
+  });
+
+  const dates = Object.keys(byDate); // 이미 최신순으로 들어옴
+  listEl.innerHTML = dates.map(date => `
+    <div class="day-group">
+      <h3 class="day-header">
+        ${formatDateKorean(date)}
+        <span class="day-count">· ${byDate[date].length}개</span>
+      </h3>
+      ${byDate[date].map(e => renderEntryItem(e)).join('')}
+    </div>
+  `).join('');
+
+  // Edit 버튼 바인딩
+  listEl.querySelectorAll('.btn-edit').forEach(btn=>{
+    btn.addEventListener('click', ()=> startEdit(btn.dataset.id));
+  });
+  listEl.querySelectorAll('.btn-delete').forEach(btn=>{
+    btn.addEventListener('click', ()=> deleteEntry(btn.dataset.id));
+  });
+}
+
+// "지금 기록하기" 카드 상단에 오늘 24시간 타임라인 표시
+function renderTodayTimeline(){
+  const todayStr = formatDate(Date.now());
+  const todayEntries = state.entries.filter(e => formatDate(e.timestamp) === todayStr);
+  $('todayTimeline').innerHTML = renderHourTimeline(todayEntries);
+}
+
+// 24시간 타임라인 — 기록한 시간대는 불이 들어온 것처럼 표시
+function renderHourTimeline(entries){
+  const byHour = {};
+  entries.forEach(e => {
+    const h = new Date(e.timestamp).getHours();
+    (byHour[h] = byHour[h] || []).push(e);
+  });
+  let cells = '';
+  for(let h = 0; h < 24; h++){
+    const hourEntries = byHour[h];
+    if(hourEntries && hourEntries.length){
+      const first = hourEntries[0];
+      // 첫 기록에 색이 있으면 그 색으로, 없으면 라일락
+      const hex = (first.colors && first.colors.length) ? getColorHex(first.colors[0]) : '#C9B6F0';
+      const title = `${h}시 · ${hourEntries.length}개 기록`;
+      cells += `<div class="hour-cell filled" style="background:${hex};box-shadow:0 0 6px ${hex}88" title="${title}" data-hour="${h}"></div>`;
+    } else {
+      cells += `<div class="hour-cell" title="${h}시" data-hour="${h}"></div>`;
+    }
+  }
+  return `
+    <div class="hour-timeline-wrap">
+      <div class="hour-timeline-labels">
+        <span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span>
+      </div>
+      <div class="hour-timeline">${cells}</div>
+    </div>
+  `;
+}
+
+function renderEntryItem(e){
+  const esc = escapeHtml;
+  const emotionPills = (e.emotions||[]).map(em => {
+    const emo = EMOTION_EMOJI_MAP[em];
+    return `<span class="pill">${emo ? emo + ' ' : ''}${esc(em)}</span>`;
+  }).join('');
+  const colorPills = (e.colors||[]).map(c => {
+    const hex = getColorHex(c);
+    return `<span class="pill color-pill"><span class="pill-dot" style="background:${hex}"></span>${esc(c)}</span>`;
+  }).join('');
+  return `
+    <div class="entry-item" data-id="${e.id}">
+      <div class="entry-time">
+        <span class="time-label">🕰 ${formatTime(e.timestamp)}</span>
+        <div class="entry-actions">
+          <button class="btn-edit" data-id="${e.id}">수정</button>
+          <button class="btn-delete" data-id="${e.id}">삭제</button>
+        </div>
+      </div>
+      ${emotionPills ? `
+        <div class="entry-row">
+          <span class="entry-row-label">감정</span>
+          ${emotionPills}
+        </div>
+      ` : ''}
+      ${e.moment ? `
+        <div class="entry-row">
+          <span class="entry-row-label">순간</span>
+          <span class="entry-row-value">${esc(e.moment)}</span>
+        </div>
+      ` : ''}
+      ${colorPills ? `
+        <div class="entry-row">
+          <span class="entry-row-label">색</span>
+          ${colorPills}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+/* ── 수정 모드 ── */
+function startEdit(id){
+  const entry = state.entries.find(e => e.id === id);
+  if(!entry) return;
+  const item = document.querySelector(`.entry-item[data-id="${id}"]`);
+  if(!item) return;
+  item.classList.add('editing');
+  item.innerHTML = `
+    <div class="entry-time">
+      <span class="time-label">🕰 ${formatTime(entry.timestamp)} 수정 중</span>
+    </div>
+    <div class="entry-edit-row">
+      <div class="chip-group-label" style="margin-bottom:6px">감정</div>
+      <div class="chip-picker" id="editEmotionPicker_${id}"></div>
+    </div>
+    <div class="entry-edit-row">
+      <div class="chip-group-label" style="margin-bottom:6px">순간 (선택)</div>
+      <textarea data-edit-field="moment" placeholder="떠오르는 장면이 있다면...">${escapeHtml(entry.moment||'')}</textarea>
+    </div>
+    <div class="entry-edit-row">
+      <div class="chip-group-label" style="margin-bottom:6px">색 (선택)</div>
+      <div class="chip-picker" id="editColorPicker_${id}"></div>
+    </div>
+    <div class="entry-edit-actions">
+      <button class="btn-cancel-edit">취소</button>
+      <button class="btn-save-edit">저장</button>
+    </div>
+  `;
+  // Chip pickers in edit mode
+  const selEmotions = new Set(entry.emotions || []);
+  const selColors = new Set(entry.colors || []);
+  renderEmotionPicker($(`editEmotionPicker_${id}`), selEmotions);
+  renderColorPicker($(`editColorPicker_${id}`), selColors);
+  // Autogrow for moment textarea
+  item.querySelectorAll('textarea').forEach(ta=>attachAutogrow(ta));
+  item.querySelector('.btn-cancel-edit').addEventListener('click', ()=>renderHistory());
+  item.querySelector('.btn-save-edit').addEventListener('click', ()=>{
+    if(selEmotions.size === 0){ toast('감정을 하나 이상 선택해주세요'); return; }
+    entry.emotions = [...selEmotions];
+    entry.moment = item.querySelector('[data-edit-field="moment"]').value.trim();
+    entry.colors = [...selColors];
+    // 옛 필드 정리
+    delete entry.emotion;
+    delete entry.palette;
+    save();
+    renderHistory();
+    toast('수정되었어요');
+  });
+}
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+/* ── 삭제 ── */
+function deleteEntry(id){
+  const entry = state.entries.find(e => e.id === id);
+  if(!entry) return;
+  if(!confirm(`${formatDate(entry.timestamp)} ${formatTime(entry.timestamp)} 기록을 지울까요?`)) return;
+  state.entries = state.entries.filter(e => e.id !== id);
+  save();
+  renderTodayTimeline();
+  renderHistory();
+  updateTimerStatus();
+  toast('기록이 지워졌어요');
+}
+
+/* ── 전체 복사 (프롬프트 아틀리에로 가져가기) ── */
+// 전체 기록을 예쁜 텍스트로 빌드
+function buildExportText(){
+  const sorted = [...state.entries].sort((a,b)=>a.timestamp-b.timestamp);
+  const header = `🌙 마음 한 줄 — 감정 일지\n(총 ${sorted.length}개 기록)\n\n━━━━━━━━━━━━━━━━━━━━\n\n`;
+  const lines = sorted.map(e => {
+    const parts = [];
+    parts.push(`[${formatDate(e.timestamp)} ${formatTime(e.timestamp)}]`);
+    if(e.emotions && e.emotions.length) parts.push(`감정: ${e.emotions.join(', ')}`);
+    if(e.moment) parts.push(`순간: ${e.moment}`);
+    if(e.colors && e.colors.length) parts.push(`색: ${e.colors.join(', ')}`);
+    return parts.join('\n');
+  });
+  return header + lines.join('\n\n─── ─── ───\n\n');
+}
+
+$('btnExport').addEventListener('click', ()=>{
+  if(state.entries.length === 0){ toast('아직 기록이 없어요'); return; }
+  const text = buildExportText();
+  navigator.clipboard.writeText(text).then(()=>{
+    toast('📋 전체 기록이 클립보드에 복사되었어요');
+  }).catch(()=>{
+    // Fallback: create textarea and copy
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('📋 전체 기록이 클립보드에 복사되었어요');
+  });
+});
+
+$('btnDownload').addEventListener('click', ()=>{
+  if(state.entries.length === 0){ toast('아직 기록이 없어요'); return; }
+  const text = buildExportText();
+  // UTF-8 BOM 포함 (Windows 메모장에서도 한글 잘 보이게)
+  const bom = '﻿';
+  const blob = new Blob([bom + text], { type:'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const today = formatDate(Date.now());
+  const filename = `마음한줄_${today}.txt`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 100);
+  toast(`📄 ${filename} 저장됐어요`);
+});
+
+/* ── 전체 리셋 ── */
+$('btnReset').addEventListener('click', ()=>{
+  if(state.entries.length === 0){ toast('비울 기록이 없어요'); return; }
+  if(!confirm(`모든 기록(${state.entries.length}개)을 지울까요?\n되돌릴 수 없어요.`)) return;
+  state.entries = [];
+  save();
+  renderTodayTimeline();
+  renderHistory();
+  updateTimerStatus();
+  toast('모든 기록이 지워졌어요');
+});
+
+/* ── 1분마다 타이머 갱신 ── */
+setInterval(updateTimerStatus, 60000);
+
+/* ── Init ── */
+(function init(){
+  load();
+  renderEmotionPicker($('emotionPicker'), formSelectedEmotions, refreshSaveBtn);
+  renderColorPicker($('colorPicker'), formSelectedColors, refreshSaveBtn);
+  renderTodayTimeline();
+  renderHistory();
+  updateTimerStatus();
+})();
+</script>
+
+</body>
+</html>
