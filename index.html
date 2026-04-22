@@ -1035,21 +1035,20 @@ function renderHistory(){
   });
 }
 
-// 그 날 기록한 색을 시간순(오전→저녁) 작은 점들로
+// 그 날 기록한 대표 색(기록마다 첫 번째 색)을 시간순으로 작은 점들로
 function buildDayColorStrip(dayEntries){
   const sorted = [...dayEntries].sort((a,b)=>a.timestamp-b.timestamp);
   const dots = [];
   sorted.forEach(e => {
     if(e.colors && e.colors.length){
-      e.colors.forEach(c => {
-        const hex = getColorHex(c);
-        const title = `${formatTime(e.timestamp)} · ${c}`;
-        dots.push(`<span class="day-color-dot" style="background:${hex}" title="${escapeHtml(title)}"></span>`);
-      });
+      const c = e.colors[0];
+      const hex = getColorHex(c);
+      const title = `${formatTime(e.timestamp)} · ${c}`;
+      dots.push(`<span class="day-color-dot" style="background:${hex}" title="${escapeHtml(title)}"></span>`);
     }
   });
   if(dots.length === 0) return '';
-  return `<span class="day-colors" aria-label="그 날의 색">${dots.join('')}</span>`;
+  return `<span class="day-colors" aria-label="그 날의 대표 색">${dots.join('')}</span>`;
 }
 
 // "지금 기록하기" 카드 상단에 오늘 24시간 타임라인 표시
