@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>마음 한 줄 🌙</title>
-<meta name="description" content="하루에 한 시간 한 번, 지금의 마음을 한 조각 남기는 감정 일지.">
+<meta name="description" content="매일 한 시간에 한 번, 지금의 마음을 한 조각 남기는 감정 일지.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -229,6 +229,30 @@ body{
 }
 
 /* ───── History ───── */
+.history-toggle{
+  display:flex;align-items:center;gap:10px;
+  cursor:pointer;user-select:none;
+  background:transparent;border:none;
+  padding:4px 2px;margin:0 0 14px;
+  font-family:'Gowun Batang',serif;font-weight:700;
+  font-size:18px;color:var(--ink);
+  width:100%;text-align:left;
+  transition:color .2s;
+}
+.history-toggle:hover{color:var(--lilac)}
+.history-toggle .toggle-arrow{
+  font-size:11px;color:var(--sub);
+  transition:transform .25s ease;
+  display:inline-block;width:10px;
+}
+.history-toggle.expanded .toggle-arrow{transform:rotate(90deg)}
+.history-toggle .toggle-count{
+  font-family:'Noto Sans KR',sans-serif;font-weight:400;
+  font-size:12px;color:var(--sub);margin-left:auto;
+  letter-spacing:.2px;
+}
+.history-list.collapsed{display:none}
+
 .history-empty{
   text-align:center;padding:40px 20px;color:var(--sub);
   font-size:13.5px;background:var(--paper);
@@ -243,6 +267,15 @@ body{
 .day-header .day-count{
   font-family:'Noto Sans KR',sans-serif;font-weight:400;
   font-size:11.5px;margin-left:6px;color:var(--sub);opacity:.7;
+}
+.day-colors{
+  display:inline-flex;align-items:center;gap:3px;
+  margin-left:8px;vertical-align:middle;flex-wrap:wrap;
+}
+.day-color-dot{
+  width:9px;height:9px;border-radius:50%;
+  border:1px solid rgba(0,0,0,0.06);
+  flex:0 0 auto;
 }
 
 /* ───── 24시간 타임라인 ───── */
@@ -395,7 +428,7 @@ body{
   <!-- Header -->
   <header class="header">
     <h1>🌙 마음 한 줄</h1>
-    <p class="sub">하루에 한 시간 한 번, 지금의 마음을 한 조각씩 남겨봅시다.</p>
+    <p class="sub">매일 한 시간에 한 번, 지금의 마음을 한 조각씩 남겨봅시다.</p>
     <p class="motto">감정은 즉석에서 떠오르지 않습니다. 시간을 두고 관찰할 때 보입니다.</p>
   </header>
 
@@ -434,8 +467,12 @@ body{
 
   <!-- 지난 기록 -->
   <section class="history-section">
-    <h2 class="section-title">📚 지난 기록</h2>
-    <div class="history-list" id="historyList">
+    <button class="history-toggle" id="historyToggle" type="button" aria-expanded="false">
+      <span class="toggle-arrow">▸</span>
+      <span>📚 지난 기록</span>
+      <span class="toggle-count" id="historyCount"></span>
+    </button>
+    <div class="history-list collapsed" id="historyList">
       <div class="history-empty">
         아직 기록이 없어요.<br>
         위에 지금의 마음을 한 조각 남겨봅시다.
@@ -471,11 +508,12 @@ let state = {
   entries: [],          // [{ id, timestamp, emotions:[], moment:'', colors:[] }]
   customEmotions: [],   // 학생이 직접 추가한 감정 이름들
   customColors: [],     // 학생이 직접 추가한 색 [{name, hex}]
+  historyExpanded: false, // 지난 기록 펼침 여부 (기본 접힘)
 };
 
 // 기본 감정 목록 (그룹별 + 이모지)
 const EMOTION_GROUPS = [
-  { label:'밝은 결', items:[
+  { label:'맑음', items:[
     { emoji:'🥰', name:'기쁨' },
     { emoji:'✨', name:'설렘' },
     { emoji:'🌟', name:'뿌듯함' },
@@ -485,7 +523,7 @@ const EMOTION_GROUPS = [
     { emoji:'🔍', name:'호기심' },
     { emoji:'💛', name:'감사' },
   ]},
-  { label:'어두운 결', items:[
+  { label:'흐림', items:[
     { emoji:'😢', name:'슬픔' },
     { emoji:'🌙', name:'외로움' },
     { emoji:'🌫️', name:'쓸쓸함' },
@@ -494,7 +532,7 @@ const EMOTION_GROUPS = [
     { emoji:'😴', name:'무기력' },
     { emoji:'😮‍💨', name:'지침' },
   ]},
-  { label:'격렬한 결', items:[
+  { label:'소용돌이', items:[
     { emoji:'😤', name:'화남' },
     { emoji:'😑', name:'짜증' },
     { emoji:'🌪️', name:'답답함' },
@@ -503,7 +541,7 @@ const EMOTION_GROUPS = [
     { emoji:'🌀', name:'혼란' },
     { emoji:'😮', name:'놀람' },
   ]},
-  { label:'섬세한 결', items:[
+  { label:'안개', items:[
     { emoji:'🍃', name:'차분함' },
     { emoji:'🕯️', name:'고요' },
     { emoji:'🥺', name:'서운함' },
@@ -579,6 +617,7 @@ function load(){
     }
     if(Array.isArray(loaded.customEmotions)) state.customEmotions = loaded.customEmotions;
     if(Array.isArray(loaded.customColors)) state.customColors = loaded.customColors;
+    if(typeof loaded.historyExpanded === 'boolean') state.historyExpanded = loaded.historyExpanded;
   }catch(e){ console.warn('load failed', e); }
 }
 
@@ -924,16 +963,39 @@ $('entryForm').addEventListener('submit', (e)=>{
   renderHistory();
   updateTimerStatus();
   toast('🌙 한 조각이 저장되었어요');
-  // 부드럽게 내가 쓴 기록으로 스크롤
-  setTimeout(()=>{
-    const first = document.querySelector('.entry-item');
-    if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
-  }, 200);
+  // 펼쳐져 있을 때만 내가 쓴 기록으로 스크롤
+  if(state.historyExpanded){
+    setTimeout(()=>{
+      const first = document.querySelector('.entry-item');
+      if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
+    }, 200);
+  }
 });
+
+/* ── 지난 기록 토글 (접기/펼치기) ── */
+function applyHistoryToggle(){
+  const listEl = $('historyList');
+  const toggleEl = $('historyToggle');
+  if(state.historyExpanded){
+    listEl.classList.remove('collapsed');
+    toggleEl.classList.add('expanded');
+    toggleEl.setAttribute('aria-expanded', 'true');
+  } else {
+    listEl.classList.add('collapsed');
+    toggleEl.classList.remove('expanded');
+    toggleEl.setAttribute('aria-expanded', 'false');
+  }
+}
+function updateHistoryCount(){
+  const countEl = $('historyCount');
+  const n = state.entries.length;
+  countEl.textContent = n > 0 ? `${n}개` : '';
+}
 
 /* ── 기록 히스토리 렌더링 ── */
 function renderHistory(){
   const listEl = $('historyList');
+  updateHistoryCount();
   if(state.entries.length === 0){
     listEl.innerHTML = `
       <div class="history-empty">
@@ -958,6 +1020,7 @@ function renderHistory(){
       <h3 class="day-header">
         ${formatDateKorean(date)}
         <span class="day-count">· ${byDate[date].length}개</span>
+        ${buildDayColorStrip(byDate[date])}
       </h3>
       ${byDate[date].map(e => renderEntryItem(e)).join('')}
     </div>
@@ -970,6 +1033,23 @@ function renderHistory(){
   listEl.querySelectorAll('.btn-delete').forEach(btn=>{
     btn.addEventListener('click', ()=> deleteEntry(btn.dataset.id));
   });
+}
+
+// 그 날 기록한 색을 시간순(오전→저녁) 작은 점들로
+function buildDayColorStrip(dayEntries){
+  const sorted = [...dayEntries].sort((a,b)=>a.timestamp-b.timestamp);
+  const dots = [];
+  sorted.forEach(e => {
+    if(e.colors && e.colors.length){
+      e.colors.forEach(c => {
+        const hex = getColorHex(c);
+        const title = `${formatTime(e.timestamp)} · ${c}`;
+        dots.push(`<span class="day-color-dot" style="background:${hex}" title="${escapeHtml(title)}"></span>`);
+      });
+    }
+  });
+  if(dots.length === 0) return '';
+  return `<span class="day-colors" aria-label="그 날의 색">${dots.join('')}</span>`;
 }
 
 // "지금 기록하기" 카드 상단에 오늘 24시간 타임라인 표시
@@ -1184,6 +1264,13 @@ $('btnReset').addEventListener('click', ()=>{
   toast('모든 기록이 지워졌어요');
 });
 
+/* ── 지난 기록 토글 클릭 ── */
+$('historyToggle').addEventListener('click', ()=>{
+  state.historyExpanded = !state.historyExpanded;
+  applyHistoryToggle();
+  save();
+});
+
 /* ── 1분마다 타이머 갱신 ── */
 setInterval(updateTimerStatus, 60000);
 
@@ -1194,6 +1281,7 @@ setInterval(updateTimerStatus, 60000);
   renderColorPicker($('colorPicker'), formSelectedColors, refreshSaveBtn);
   renderTodayTimeline();
   renderHistory();
+  applyHistoryToggle();
   updateTimerStatus();
 })();
 </script>
